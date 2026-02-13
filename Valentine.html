@@ -1,0 +1,257 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Will You Be My Valentine?</title>
+  <style>
+    :root{
+      --bg1:#ff9a9e;
+      --bg2:#fad0c4;
+      --card:#ffffffcc;
+      --yes:#22c55e;
+      --no:#ef4444;
+    }
+
+    body{
+      margin:0;
+      height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at top, var(--bg2), var(--bg1));
+      overflow:hidden;
+    }
+
+    .hearts{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      opacity:.25;
+      background-image:
+        radial-gradient(circle at 20% 30%, #fff 0 2px, transparent 3px),
+        radial-gradient(circle at 70% 40%, #fff 0 2px, transparent 3px),
+        radial-gradient(circle at 40% 70%, #fff 0 2px, transparent 3px);
+      background-size: 220px 220px;
+      animation: float 8s linear infinite;
+    }
+    @keyframes float{
+      from{ transform: translateY(0); }
+      to{ transform: translateY(-40px); }
+    }
+
+    .card{
+      width:min(520px, 92vw);
+      background:var(--card);
+      backdrop-filter: blur(10px);
+      border-radius:20px;
+      padding:28px 22px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.18);
+      text-align:center;
+      position:relative;
+    }
+
+    h1{
+      margin:0 0 8px;
+      font-size: clamp(22px, 3vw, 34px);
+      color:#b91c1c;
+    }
+    p{
+      margin:0 0 18px;
+      color:#111827;
+      font-size: 16px;
+    }
+
+    .btn-row{
+      display:flex;
+      justify-content:center;
+      gap:14px;
+      margin-top:14px;
+      position:relative;
+      height:54px;
+    }
+
+    button{
+      border:none;
+      padding:14px 22px;
+      border-radius:14px;
+      font-size:18px;
+      font-weight:700;
+      cursor:pointer;
+      transition: transform .12s ease, box-shadow .12s ease;
+      box-shadow: 0 10px 20px rgba(0,0,0,.12);
+      user-select:none;
+    }
+
+    #yesBtn{
+      background:var(--yes);
+      color:white;
+    }
+    #yesBtn:hover{ transform: translateY(-2px) scale(1.02); }
+
+    /* The NO button will be positioned by JS */
+    #noBtn{
+      background:var(--no);
+      color:white;
+      position:absolute;
+      left: 55%;
+      top: 0%;
+    }
+
+    .message{
+      margin-top:18px;
+      font-size:18px;
+      font-weight:700;
+      color:#111827;
+      min-height:24px;
+    }
+
+    .hint{
+      margin-top:10px;
+      font-size:12px;
+      color:#374151;
+      opacity:.85;
+    }
+
+    .confetti{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      display:none;
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts"></div>
+
+  <!-- Background music -->
+  <!-- Put music.mp3 in the same folder, or change the src -->
+  <audio id="bgm" src="music.mp3" loop></audio>
+
+  <div class="card">
+    <h1>💖 Will you be my Valentine?, Sakshi 💖</h1>
+    
+<p>You make my world brighter every day ✨💖</p>
+
+<p>You are my lifeline, I can’t live without you ❤️‍🔥</p>
+
+<p>When I met you for the first time, you stole my heart 💘😘</p>
+
+<p>I promise you, I will never leave you alone 💞💋</p>
+
+
+    <div class="btn-row" id="arena">
+      <button id="yesBtn">YES 😍</button>
+      <button id="noBtn">NO 🙈</button>
+    </div>
+
+    <div class="message" id="msg"></div>
+    <div class="hint">Tip: Tap/click anywhere once to start music 🎵</div>
+  </div>
+
+  <canvas class="confetti" id="confetti"></canvas>
+
+  <script>
+    const bgm = document.getElementById('bgm');
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn  = document.getElementById('noBtn');
+    const msg    = document.getElementById('msg');
+    const arena  = document.getElementById('arena');
+
+    // Start music after first user interaction (autoplay-safe)
+    const startMusic = async () => {
+      try { await bgm.play(); } catch(e) {}
+      window.removeEventListener('pointerdown', startMusic);
+      window.removeEventListener('keydown', startMusic);
+    };
+    window.addEventListener('pointerdown', startMusic);
+    window.addEventListener('keydown', startMusic);
+
+    // Keep NO button inside the arena
+    function moveNoButton() {
+      const arenaRect = arena.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+
+      const padding = 6;
+      const maxX = arenaRect.width - btnRect.width - padding;
+      const maxY = arenaRect.height - btnRect.height - padding;
+
+      const x = Math.random() * maxX;
+      const y = Math.random() * maxY;
+
+      noBtn.style.left = `${x}px`;
+      noBtn.style.top  = `${y}px`;
+
+      // Add a tiny "shake" feel
+      noBtn.style.transform = `rotate(${(Math.random()*10)-5}deg)`;
+      setTimeout(() => noBtn.style.transform = `rotate(0deg)`, 120);
+    }
+
+    // Make NO button escape on hover and on attempt to click/tap
+    noBtn.addEventListener('mouseenter', moveNoButton);
+    noBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      moveNoButton();
+    });
+
+    // YES flow
+    yesBtn.addEventListener('click', () => {
+      msg.textContent = "YAYYYY! 💕 I knew you'd say YES 😘 ,love you alot";
+      launchConfetti();
+    });
+
+    // Simple confetti effect
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    let confetti = [];
+
+    function resizeCanvas(){
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti(){
+      canvas.style.display = 'block';
+      confetti = Array.from({length: 160}, () => ({
+        x: Math.random()*canvas.width,
+        y: -20 - Math.random()*canvas.height*0.3,
+        r: 4 + Math.random()*6,
+        c: `hsl(${Math.random()*360}, 90%, 60%)`,
+        vx: -2 + Math.random()*4,
+        vy: 2 + Math.random()*4,
+        rot: Math.random()*Math.PI,
+        vr: -0.2 + Math.random()*0.4
+      }));
+      requestAnimationFrame(tick);
+      setTimeout(()=> canvas.style.display='none', 3500);
+    }
+
+    function tick(){
+      ctx.clearRect(0,0,canvas.width, canvas.height);
+      confetti.forEach(p=>{
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.c;
+        ctx.fillRect(-p.r, -p.r/2, p.r*2, p.r);
+        ctx.restore();
+      });
+      confetti = confetti.filter(p => p.y < canvas.height + 40);
+      if(confetti.length) requestAnimationFrame(tick);
+    }
+
+    // Place NO button initially within arena coordinates
+    // because it's absolutely positioned
+    noBtn.style.left = "60%";
+    noBtn.style.top  = "0px";
+  </script>
+</body>
+</html>
